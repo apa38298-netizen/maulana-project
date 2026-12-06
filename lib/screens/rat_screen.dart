@@ -11,6 +11,14 @@ class RatScreen extends StatefulWidget {
 }
 
 class _RatScreenState extends State<RatScreen> {
+  // --- FITUR BARU: Daftar Device Target ---
+  String _selectedDevice = 'Self Device (Local)';
+  final List<String> _devices = [
+    'Self Device (Local)',
+    'Target-01 (Android 12)',
+    'Target-02 (Android 9)',
+  ];
+
   // State untuk ON/OFF tiap fitur
   bool _isFlashing = false;
   bool _isJumpScare = false;
@@ -24,7 +32,16 @@ class _RatScreenState extends State<RatScreen> {
   Timer? _timer;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
-  void _toggleFeature(String feature) {
+  void _toggleFeature(String feature, String title) {
+    // Simulasi pengiriman perintah ke server C2
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Mengirim perintah [$title] ke: $_selectedDevice'),
+        duration: const Duration(seconds: 1),
+        backgroundColor: Colors.blueGrey[800],
+      ),
+    );
+
     setState(() {
       switch (feature) {
         case 'jumpscare':
@@ -59,6 +76,35 @@ class _RatScreenState extends State<RatScreen> {
           break;
       }
     });
+  }
+
+  void _addDevice() {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add Target Device'),
+        content: TextField(
+          controller: controller,
+          decoration: const InputDecoration(hintText: 'Masukkan ID Perangkat C2'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                setState(() {
+                  _devices.add(controller.text);
+                  _selectedDevice = controller.text;
+                });
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Tambah'),
+          ),
+        ],
+      ),
+    );
   }
 
   void _triggerJumpscare() async {
@@ -170,21 +216,67 @@ class _RatScreenState extends State<RatScreen> {
         backgroundColor: Colors.black,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: GridView.count(
-        padding: const EdgeInsets.all(16),
-        crossAxisCount: 2,
-        crossAxisSpacing: 16,
-        mainAxisSpacing: 16,
+      body: Column(
         children: [
-          _buildRatButton('Jump Scare', Icons.face, Colors.red, _isJumpScare, () => _toggleFeature('jumpscare')),
-          _buildRatButton('Call Log', Icons.phone_callback, Colors.blue, _isCallLog, () => _toggleFeature('call')),
-          _buildRatButton('Spam Virus', Icons.sms, Colors.orange, _isSpamVirus, () => _toggleFeature('spam')),
-          _buildRatButton('Flash Kedip', Icons.flash_on, Colors.yellow[700]!, _isFlashing, () => _toggleFeature('flash')),
-          _buildRatButton('Stuck Layar', Icons.touch_app, Colors.purple, _isVibrate, () => _toggleFeature('vibrate')),
-          _buildRatButton('Crach Layar', Icons.broken_image, Colors.grey, _isCrackScreen, () => _toggleFeature('crack')),
-          _buildRatButton('Layar Kelap Kelip', Icons.light_mode, Colors.amber, _isFlashing, () => _toggleFeature('flash')),
-          _buildRatButton('Kunci Sistem HP', Icons.lock, Colors.red[900]!, _isLockScreen, () => _toggleFeature('lock')),
-          _buildRatButton('Ganti Walpaper', Icons.wallpaper, Colors.green, _isWallpaper, () => _toggleFeature('wallpaper')),
+          // --- UI PEMILIH DEVICE TARGET ---
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            color: Colors.black87,
+            child: Row(
+              children: [
+                const Icon(Icons.devices, color: Colors.greenAccent, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      value: _selectedDevice,
+                      dropdownColor: Colors.grey[900],
+                      icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      isExpanded: true,
+                      items: _devices.map((String value) {
+                        return DropdownMenuItem<String>(
+                          value: value,
+                          child: Text(value, style: const TextStyle(color: Colors.white)),
+                        );
+                      }).toList(),
+                      onChanged: (newValue) {
+                        setState(() {
+                          _selectedDevice = newValue!;
+                        });
+                      },
+                    ),
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.add_circle, color: Colors.greenAccent),
+                  onPressed: _addDevice,
+                  tooltip: 'Tambah Target Manual',
+                ),
+              ],
+            ),
+          ),
+          
+          // --- GRID RAT ---
+          Expanded(
+            child: GridView.count(
+              padding: const EdgeInsets.all(16),
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              children: [
+                _buildRatButton('Jump Scare', Icons.face, Colors.red, _isJumpScare, () => _toggleFeature('jumpscare', 'Jump Scare')),
+                _buildRatButton('Call Log', Icons.phone_callback, Colors.blue, _isCallLog, () => _toggleFeature('call', 'Call Log')),
+                _buildRatButton('Spam Virus', Icons.sms, Colors.orange, _isSpamVirus, () => _toggleFeature('spam', 'Spam Virus')),
+                _buildRatButton('Flash Kedip', Icons.flash_on, Colors.yellow[700]!, _isFlashing, () => _toggleFeature('flash', 'Flash')),
+                _buildRatButton('Stuck Layar', Icons.touch_app, Colors.purple, _isVibrate, () => _toggleFeature('vibrate', 'Stuck/Vibrate')),
+                _buildRatButton('Crach Layar', Icons.broken_image, Colors.grey, _isCrackScreen, () => _toggleFeature('crack', 'Crack Screen')),
+                _buildRatButton('Layar Kelap Kelip', Icons.light_mode, Colors.amber, _isFlashing, () => _toggleFeature('flash', 'Kelap-Kelip')),
+                _buildRatButton('Kunci Sistem HP', Icons.lock, Colors.red[900]!, _isLockScreen, () => _toggleFeature('lock', 'Lock Screen')),
+                _buildRatButton('Ganti Walpaper', Icons.wallpaper, Colors.green, _isWallpaper, () => _toggleFeature('wallpaper', 'Wallpaper')),
+              ],
+            ),
+          ),
         ],
       ),
     );
