@@ -24,12 +24,17 @@ jobs:
           flutter-version: '3.22.0'
           channel: 'stable'
 
+      - name: Set up Android SDK
+        run: sdkmanager "platforms;android-33" "build-tools;33.0.0"
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Configure Gradle
         run: |
-          echo "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m" >> android/gradle.properties
+          echo "org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m" > android/gradle.properties
+          echo "android.useAndroidX=true" >> android/gradle.properties
+          echo "android.enableJetifier=true" >> android/gradle.properties
           echo "android.builder.sdkDownload=false" >> android/gradle.properties
 
       - name: Build APK
