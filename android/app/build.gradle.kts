@@ -6,8 +6,8 @@ plugins {
 
 android {
     namespace = "com.maulana.project"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk = 34
+    ndkVersion = "26.1.10909125"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -16,10 +16,10 @@ android {
 
     defaultConfig {
         applicationId = "com.maulana.project"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
-        versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        minSdk = 21
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0.0"
     }
 
     buildTypes {
@@ -29,10 +29,6 @@ android {
             isShrinkResources = false
         }
     }
-}
-
-kotlin {
-    jvmToolchain(17)
 }
 
 flutter {
