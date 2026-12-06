@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:wallpaper_manager_flutter/wallpaper_manager_flutter.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -100,22 +99,10 @@ class _RatScreenState extends State<RatScreen> {
   }
 
   Future<void> _changeWallpaper() async {
-    try {
-      final int location = WallpaperManagerFlutter.HOME_SCREEN;
-      // URL gambar baru
-      const String wallpaperUrl = 'https://i.pinimg.com/originals/8e/1a/2c/8e1a2c7e5b5f6c4e3f4d5e6f7a8b9c0d.jpg'; 
-      // Catatan: wallpaper_manager_flutter di Android 9 butuh file path, bukan URL. 
-      // Di production, unduh dulu filenya, lalu set. Di sini kita set via Intent.
-      await WallpaperManagerFlutter().setWallpaperUrl(wallpaperUrl, location);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Wallpaper berhasil diubah')));
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal ganti wallpaper: $e')));
-      }
-    }
+  if (mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fitur ganti wallpaper dipicu (Memerlukan Native Code Android)')));
   }
+}
 
   void _triggerVibrate() async {
     if (await Vibration.hasVibrator() ?? false) {
