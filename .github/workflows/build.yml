@@ -24,8 +24,8 @@ jobs:
           flutter-version: '3.22.0'
           channel: 'stable'
 
-      - name: Set up Android SDK
-        run: sdkmanager "platforms;android-33" "build-tools;33.0.0"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install dependencies
         run: flutter pub get
