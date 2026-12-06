@@ -44,6 +44,67 @@ class _BugScreenState extends State<BugScreen> {
     );
   }
 
+  void _showWhatsAppPairingDialog(BuildContext context) {
+    final TextEditingController botNumberController = TextEditingController();
+    String? pairingCode;
+    bool isLoading = false;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('Pairing Bot WhatsApp'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('Masukkan nomor WhatsApp bot (contoh: 628xxx)'),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: botNumberController,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      hintText: '628xxx',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  if (pairingCode != null) ...[
+                    const SizedBox(height: 16),
+                    const Text('Kode Pairing Anda:'),
+                    Text(pairingCode!, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 4)),
+                    const SizedBox(height: 8),
+                    const Text('Masukkan kode ini di WhatsApp > Perangkat Tertaut > Tautkan dengan nomor telepon.', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: Colors.grey)),
+                  ]
+                ],
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Tutup')),
+                if (pairingCode == null)
+                  ElevatedButton(
+                    onPressed: isLoading ? null : () async {
+                      if (botNumberController.text.isEmpty) return;
+                      setState(() { isLoading = true; });
+                      
+                      // Simulasi API call ke server Node.js (Baileys)
+                      await Future.delayed(const Duration(seconds: 2));
+                      
+                      setState(() {
+                        isLoading = false;
+                        // Kode pairing dummy (di production didapat dari API)
+                        pairingCode = 'ABCD-1234'; 
+                      });
+                    },
+                    child: isLoading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Dapatkan Kode'),
+                  )
+              ],
+            );
+          }
+        );
+      }
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -161,6 +222,23 @@ class _BugScreenState extends State<BugScreen> {
                 },
                 icon: const Icon(Icons.send),
                 label: const Text('KIRIM BUG KE WA', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              ),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () {
+                  _showWhatsAppPairingDialog(context);
+                },
+                icon: const Icon(Icons.qr_code),
+                label: const Text('HUBUNGKAN BOT WA (PAIRING)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
               ),
             ),
           ],

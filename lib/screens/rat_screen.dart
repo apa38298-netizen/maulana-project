@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'dart:async';
-import 'dart:math';
 
 class RatScreen extends StatefulWidget {
   const RatScreen({super.key});
@@ -12,15 +11,58 @@ class RatScreen extends StatefulWidget {
 }
 
 class _RatScreenState extends State<RatScreen> {
+  // State untuk ON/OFF tiap fitur
   bool _isFlashing = false;
+  bool _isJumpScare = false;
+  bool _isCrackScreen = false;
+  bool _isLockScreen = false;
+  bool _isVibrate = false;
+  bool _isSpamVirus = false;
+  bool _isCallLog = false;
+  bool _isWallpaper = false;
+
   Timer? _timer;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
+  void _toggleFeature(String feature) {
+    setState(() {
+      switch (feature) {
+        case 'jumpscare':
+          _isJumpScare = !_isJumpScare;
+          if (_isJumpScare) _triggerJumpscare();
+          break;
+        case 'flash':
+          _isFlashing = !_isFlashing;
+          _triggerFlash(_isFlashing);
+          break;
+        case 'crack':
+          _isCrackScreen = !_isCrackScreen;
+          if (_isCrackScreen) _triggerCrackScreen();
+          break;
+        case 'lock':
+          _isLockScreen = !_isLockScreen;
+          if (_isLockScreen) _triggerLockScreen();
+          break;
+        case 'vibrate':
+          _isVibrate = !_isVibrate;
+          _triggerVibrate(_isVibrate);
+          break;
+        case 'spam':
+          _isSpamVirus = !_isSpamVirus;
+          break;
+        case 'call':
+          _isCallLog = !_isCallLog;
+          break;
+        case 'wallpaper':
+          _isWallpaper = !_isWallpaper;
+          if (_isWallpaper) _changeWallpaper();
+          break;
+      }
+    });
+  }
+
   void _triggerJumpscare() async {
-    // Mainkan suara jumpscare
     await _audioPlayer.play(UrlSource('https://www.soundjay.com/halloween/sounds/scary-scream-1.mp3'));
-    
-    // Tampilkan gambar jumpscare full screen
     if (mounted) {
       showDialog(
         context: context,
@@ -33,7 +75,7 @@ class _RatScreenState extends State<RatScreen> {
               decoration: const BoxDecoration(
                 color: Colors.black,
                 image: DecorationImage(
-                  image: NetworkImage('https://i.pinimg.com/originals/71/2b/1b/712b1b1b1b1b1b1b1b1b1b1b1b1b1b1b.jpg'), // Placeholder gambar seram
+                  image: NetworkImage('https://i.pinimg.com/originals/71/2b/1b/712b1b1b1b1b1b1b1b1b1b1b1b1b1b1b.jpg'), 
                   fit: BoxFit.cover,
                 )
               ),
@@ -41,18 +83,14 @@ class _RatScreenState extends State<RatScreen> {
           ),
         ),
       );
-      // Tutup otomatis setelah 3 detik
       Timer(const Duration(seconds: 3), () {
         if (mounted) Navigator.of(context).pop();
       });
     }
   }
 
-  void _triggerFlash() {
-    setState(() {
-      _isFlashing = !_isFlashing;
-    });
-    if (_isFlashing) {
+  void _triggerFlash(bool status) {
+    if (status) {
       _timer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
         if (mounted) {
           setState(() {
@@ -62,6 +100,9 @@ class _RatScreenState extends State<RatScreen> {
       });
     } else {
       _timer?.cancel();
+      setState(() {
+        _isFlashing = false; 
+      });
     }
   }
 
@@ -76,7 +117,7 @@ class _RatScreenState extends State<RatScreen> {
           child: Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
-                image: NetworkImage('https://cdn.pixabay.com/photo/2016/11/29/05/45/cracked-1868068_1280.jpg'), // Gambar layar pecah
+                image: NetworkImage('https://cdn.pixabay.com/photo/2016/11/29/05/45/cracked-1868068_1280.jpg'), 
                 fit: BoxFit.cover,
               )
             ),
@@ -87,7 +128,6 @@ class _RatScreenState extends State<RatScreen> {
   }
 
   void _triggerLockScreen() {
-    // Intent untuk mengunci layar (butuh akses Device Admin di implementasi asli)
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -99,14 +139,18 @@ class _RatScreenState extends State<RatScreen> {
   }
 
   Future<void> _changeWallpaper() async {
-  if (mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fitur ganti wallpaper dipicu (Memerlukan Native Code Android)')));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fitur ganti wallpaper dipicu (Memerlukan Native Code Android)')));
+    }
   }
-}
 
-  void _triggerVibrate() async {
+  void _triggerVibrate(bool status) async {
     if (await Vibration.hasVibrator() ?? false) {
-      Vibration.vibrate(duration: 5000);
+      if (status) {
+        Vibration.vibrate(duration: 5000);
+      } else {
+        Vibration.cancel();
+      }
     }
   }
 
@@ -132,42 +176,38 @@ class _RatScreenState extends State<RatScreen> {
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
         children: [
-          _buildRatButton('Jump Scare', Icons.face, Colors.red, _triggerJumpscare),
-          _buildRatButton('Call Log', Icons.phone_callback, Colors.blue, () {
-            // Logika ambil call log butuh plugin call_log dan izin
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Mengambil Call Log... (Butuh Izin)')));
-          }),
-          _buildRatButton('Spam Virus', Icons.sms, Colors.orange, () {
-            // Logika spam SMS butuh plugin flutter_sms dan izin
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Mengirim Spam SMS... (Butuh Izin)')));
-          }),
-          _buildRatButton('Flash Kedip', Icons.flash_on, Colors.yellow[700]!, _triggerFlash),
-          _buildRatButton('Stuck Layar', Icons.touch_app, Colors.purple, _triggerVibrate),
-          _buildRatButton('Crach Layar', Icons.broken_image, Colors.grey, _triggerCrackScreen),
-          _buildRatButton('Layar Kelap Kelip', Icons.light_mode, Colors.amber, _triggerFlash),
-          _buildRatButton('Kunci Sistem HP', Icons.lock, Colors.red[900]!, _triggerLockScreen),
-          _buildRatButton('Ganti Walpaper', Icons.wallpaper, Colors.green, _changeWallpaper),
+          _buildRatButton('Jump Scare', Icons.face, Colors.red, _isJumpScare, () => _toggleFeature('jumpscare')),
+          _buildRatButton('Call Log', Icons.phone_callback, Colors.blue, _isCallLog, () => _toggleFeature('call')),
+          _buildRatButton('Spam Virus', Icons.sms, Colors.orange, _isSpamVirus, () => _toggleFeature('spam')),
+          _buildRatButton('Flash Kedip', Icons.flash_on, Colors.yellow[700]!, _isFlashing, () => _toggleFeature('flash')),
+          _buildRatButton('Stuck Layar', Icons.touch_app, Colors.purple, _isVibrate, () => _toggleFeature('vibrate')),
+          _buildRatButton('Crach Layar', Icons.broken_image, Colors.grey, _isCrackScreen, () => _toggleFeature('crack')),
+          _buildRatButton('Layar Kelap Kelip', Icons.light_mode, Colors.amber, _isFlashing, () => _toggleFeature('flash')),
+          _buildRatButton('Kunci Sistem HP', Icons.lock, Colors.red[900]!, _isLockScreen, () => _toggleFeature('lock')),
+          _buildRatButton('Ganti Walpaper', Icons.wallpaper, Colors.green, _isWallpaper, () => _toggleFeature('wallpaper')),
         ],
       ),
     );
   }
 
-  Widget _buildRatButton(String title, IconData icon, Color color, VoidCallback onTap) {
+  Widget _buildRatButton(String title, IconData icon, Color color, bool isActive, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.black54,
+          color: isActive ? color.withOpacity(0.2) : Colors.black54,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: color, width: 2),
-          boxShadow: [BoxShadow(color: color.withOpacity(0.3), blurRadius: 10)],
+          border: Border.all(color: isActive ? Colors.white : color, width: 2),
+          boxShadow: [BoxShadow(color: isActive ? Colors.white30 : color.withOpacity(0.3), blurRadius: 10)],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 40, color: color),
+            Icon(icon, size: 40, color: isActive ? Colors.white : color),
             const SizedBox(height: 12),
-            Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+            Text(title, textAlign: TextAlign.center, style: TextStyle(color: isActive ? Colors.white : Colors.white70, fontWeight: FontWeight.bold, fontSize: 14)),
+            const SizedBox(height: 4),
+            Text(isActive ? 'ON' : 'OFF', style: TextStyle(color: isActive ? Colors.greenAccent : Colors.grey, fontWeight: FontWeight.bold, fontSize: 12)),
           ],
         ),
       ),
