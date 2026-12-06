@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class BugScreen extends StatefulWidget {
   const BugScreen({super.key});
@@ -13,6 +15,9 @@ class _BugScreenState extends State<BugScreen> {
   String _selectedBug = 'forclose';
   String _selectedSender = '6281234567890';
   List<String> _senders = ['6281234567890', '6289876543210'];
+
+  // --- DISINI VARIABEL API URL NYA ---
+  final String apiUrl = 'http://127.0.0.1:3000/pairing'; 
 
   void _addSender() {
     final controller = TextEditingController();
@@ -74,7 +79,7 @@ class _BugScreenState extends State<BugScreen> {
                     const Text('Kode Pairing Anda:'),
                     Text(pairingCode!, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: 4)),
                     const SizedBox(height: 8),
-                    const Text('Masukkan kode ini di WhatsApp > Perangkat Tertaut > Tautkan dengan nomor telepon.', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: Colors.grey)),
+                    const Text('Masukkan kode ini di WhatsApp > Perangkat Tertaut.', textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: Colors.grey)),
                   ]
                 ],
               ),
@@ -86,14 +91,29 @@ class _BugScreenState extends State<BugScreen> {
                       if (botNumberController.text.isEmpty) return;
                       setState(() { isLoading = true; });
                       
-                      // Simulasi API call ke server Node.js (Baileys)
-                      await Future.delayed(const Duration(seconds: 2));
-                      
-                      setState(() {
-                        isLoading = false;
-                        // Kode pairing dummy (di production didapat dari API)
-                        pairingCode = 'ABCD-1234'; 
-                      });
+                      try {
+                        final response = await http.post(
+                          Uri.parse(apiUrl),
+                          headers: {'Content-Type': 'application/json'},
+                          body: jsonEncode({'number': botNumberController.text}),
+                        );
+                        
+                        final data = jsonDecode(response.body);
+                        
+                        if (response.statusCode == 200 && data['code'] != null) {
+                          setState(() {
+                            isLoading = false;
+                            pairingCode = data['code'];
+                          });
+                        } else {
+                          throw Exception(data['error'] ?? 'Gagal dari server');
+                        }
+                      } catch (e) {
+                        setState(() { isLoading = false; });
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+                        }
+                      }
                     },
                     child: isLoading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Dapatkan Kode'),
                   )
@@ -134,24 +154,14 @@ class _BugScreenState extends State<BugScreen> {
                           value: _selectedSender,
                           isExpanded: true,
                           items: _senders.map((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(value),
-                            );
+                            return DropdownMenuItem<String>(value: value, child: Text(value));
                           }).toList(),
-                          onChanged: (newValue) {
-                            setState(() {
-                              _selectedSender = newValue!;
-                            });
-                          },
+                          onChanged: (newValue) => setState(() => _selectedSender = newValue!),
                         ),
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.add_circle, color: Colors.green),
-                    onPressed: _addSender,
-                  ),
+                  IconButton(icon: const Icon(Icons.add_circle, color: Colors.green), onPressed: _addSender),
                 ],
               ),
             ),
@@ -162,22 +172,12 @@ class _BugScreenState extends State<BugScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.phone_android, size: 20),
-                      SizedBox(width: 8),
-                      Text('Target Number', style: TextStyle(fontWeight: FontWeight.bold)),
-                    ],
-                  ),
+                  const Row(children: [Icon(Icons.phone_android, size: 20), SizedBox(width: 8), Text('Target Number', style: TextStyle(fontWeight: FontWeight.bold))]),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.phone, color: Colors.blue),
-                      hintText: '628xxx',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    ),
+                    decoration: InputDecoration(prefixIcon: const Icon(Icons.phone, color: Colors.blue), hintText: '628xxx', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
                   ),
                 ],
               ),
@@ -189,13 +189,7 @@ class _BugScreenState extends State<BugScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.bug_report, size: 20),
-                      SizedBox(width: 8),
-                      Text('Pilih Tipe Bug', style: TextStyle(fontWeight: FontWeight.bold)),
-                    ],
-                  ),
+                  const Row(children: [Icon(Icons.bug_report, size: 20), SizedBox(width: 8), Text('Pilih Tipe Bug', style: TextStyle(fontWeight: FontWeight.bold))]),
                   const SizedBox(height: 12),
                   Row(
                     children: [
@@ -212,14 +206,8 @@ class _BugScreenState extends State<BugScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF4A7DFF),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () {
-                  _sendWaBug();
-                },
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF4A7DFF), foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                onPressed: () => _sendWaBug(),
                 icon: const Icon(Icons.send),
                 label: const Text('KIRIM BUG KE WA', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
@@ -229,14 +217,8 @@ class _BugScreenState extends State<BugScreen> {
               width: double.infinity,
               height: 50,
               child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                ),
-                onPressed: () {
-                  _showWhatsAppPairingDialog(context);
-                },
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                onPressed: () => _showWhatsAppPairingDialog(context),
                 icon: const Icon(Icons.qr_code),
                 label: const Text('HUBUNGKAN BOT WA (PAIRING)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
               ),
@@ -254,10 +236,7 @@ class _BugScreenState extends State<BugScreen> {
         onTap: () => setState(() => _selectedBug = value),
         child: Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: isSelected ? const Color(0xFF4A7DFF) : const Color(0xFFF4F7FE),
-            borderRadius: BorderRadius.circular(16),
-          ),
+          decoration: BoxDecoration(color: isSelected ? const Color(0xFF4A7DFF) : const Color(0xFFF4F7FE), borderRadius: BorderRadius.circular(16)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -267,10 +246,7 @@ class _BugScreenState extends State<BugScreen> {
               const SizedBox(height: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                decoration: BoxDecoration(
-                  color: isSelected ? Colors.white.withOpacity(0.2) : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(4),
-                ),
+                decoration: BoxDecoration(color: isSelected ? Colors.white.withOpacity(0.2) : Colors.grey[300], borderRadius: BorderRadius.circular(4)),
                 child: Text(tag, style: TextStyle(color: isSelected ? Colors.white : Colors.grey[700], fontSize: 10)),
               )
             ],
@@ -286,20 +262,10 @@ class _BugScreenState extends State<BugScreen> {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Target tidak boleh kosong')));
       return;
     }
-
-    String payload = '';
-    if (_selectedBug == 'forclose') {
-      payload = 'ꦾ' * 5000; 
-    } else {
-      payload = '\u200B' * 10000;
-    }
-
+    String payload = _selectedBug == 'forclose' ? 'ꦾ' * 5000 : '\u200B' * 10000;
     final Uri waUri = Uri.parse('https://wa.me/$target?text=$payload');
-
     try {
-      if (!await launchUrl(waUri, mode: LaunchMode.externalApplication)) {
-        throw Exception('Tidak bisa membuka WhatsApp');
-      }
+      if (!await launchUrl(waUri, mode: LaunchMode.externalApplication)) throw Exception('Tidak bisa membuka WhatsApp');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e')));
     }
