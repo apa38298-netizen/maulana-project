@@ -11,6 +11,38 @@ class BugScreen extends StatefulWidget {
 class _BugScreenState extends State<BugScreen> {
   final TextEditingController _phoneController = TextEditingController(text: '6285716938153');
   String _selectedBug = 'forclose';
+  String _selectedSender = '6281234567890';
+  List<String> _senders = ['6281234567890', '6289876543210'];
+
+  void _addSender() {
+    final controller = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tambah Nomor Sender'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.phone,
+          decoration: const InputDecoration(hintText: 'Contoh: 628xxx'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.isNotEmpty) {
+                setState(() {
+                  _senders.add(controller.text);
+                  _selectedSender = controller.text;
+                });
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,17 +57,6 @@ class _BugScreenState extends State<BugScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildStep('input', Icons.edit, true),
-                _buildLine(),
-                _buildStep('Process', Icons.settings, false),
-                _buildLine(),
-                _buildStep('Complete', Icons.check_circle, false),
-              ],
-            ),
-            const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
@@ -43,19 +64,33 @@ class _BugScreenState extends State<BugScreen> {
                 children: [
                   const CircleAvatar(backgroundColor: Color(0xFFE8F5E9), child: Icon(Icons.send, color: Colors.green)),
                   const SizedBox(width: 16),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Nomor Pengirim Anda', style: TextStyle(fontWeight: FontWeight.bold)),
-                      Text('Private Aktif', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Nomor Pengirim Anda', style: TextStyle(fontWeight: FontWeight.bold)),
+                        DropdownButton<String>(
+                          value: _selectedSender,
+                          isExpanded: true,
+                          items: _senders.map((String value) {
+                            return DropdownMenuItem<String>(
+                              value: value,
+                              child: Text(value),
+                            );
+                          }).toList(),
+                          onChanged: (newValue) {
+                            setState(() {
+                              _selectedSender = newValue!;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(color: Colors.green, borderRadius: BorderRadius.circular(8)),
-                    child: const Text('AKTIF', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                  )
+                  IconButton(
+                    icon: const Icon(Icons.add_circle, color: Colors.green),
+                    onPressed: _addSender,
+                  ),
                 ],
               ),
             ),
@@ -83,8 +118,6 @@ class _BugScreenState extends State<BugScreen> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Text('Gunakan kode negara tanpa awalan 0 atau + (contoh: 628xxx)', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
                 ],
               ),
             ),
@@ -130,46 +163,10 @@ class _BugScreenState extends State<BugScreen> {
                 label: const Text('KIRIM BUG KE WA', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.warning, color: Colors.orange),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Gunakan alat ini dengan bijak. Kami tidak bertanggung jawab atas penyalahgunaan.',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 11),
-                    ),
-                  ),
-                ],
-              ),
-            )
           ],
         ),
       ),
     );
-  }
-
-  Widget _buildStep(String text, IconData icon, bool active) {
-    return Column(
-      children: [
-        CircleAvatar(
-          radius: 16,
-          backgroundColor: active ? const Color(0xFF4A7DFF) : Colors.grey[300],
-          child: Icon(icon, size: 16, color: Colors.white),
-        ),
-        const SizedBox(height: 4),
-        Text(text, style: TextStyle(fontSize: 10, color: active ? const Color(0xFF4A7DFF) : Colors.grey)),
-      ],
-    );
-  }
-
-  Widget _buildLine() {
-    return Container(width: 50, height: 2, margin: const EdgeInsets.only(bottom: 16), color: Colors.grey[300]);
   }
 
   Widget _buildBugOption(String title, String tag, String value) {

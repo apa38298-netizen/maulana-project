@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'bug_screen.dart';
+import 'rat_screen.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
@@ -17,7 +18,7 @@ class MenuScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _buildMenuItem(context, 'SENDER PAGE', 'sesi pengiriman', Icons.send, Colors.green, const BugScreen()),
-          _buildMenuItem(context, 'RAT PAGE', 'REMOTE ACCESS TROJAN', Icons.bug_report, Colors.red, const RatPage()),
+          _buildMenuItem(context, 'RAT PAGE', 'REMOTE ACCESS TROJAN', Icons.bug_report, Colors.red, const RatScreen()),
           _buildMenuItem(context, 'UP ROLE PAGE', 'Up role ke lebi tinggi', Icons.military_tech, Colors.purple, null),
           const SizedBox(height: 24),
           const Text('TO TO TEAM', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, letterSpacing: 1)),
@@ -78,21 +79,6 @@ class MenuScreen extends StatelessWidget {
           ],
         ),
         trailing: const Icon(Icons.chevron_right),
-      ),
-    );
-  }
-}
-
-// Halaman Dummy untuk RAT
-class RatPage extends StatelessWidget {
-  const RatPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('RAT Control Panel')),
-      body: const Center(
-        child: Text('RAT Service Berjalan di Background', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
       ),
     );
   }

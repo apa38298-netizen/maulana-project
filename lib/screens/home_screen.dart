@@ -1,50 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:battery_plus/battery_plus.dart';
-import 'package:device_info_plus/device_info_plus.dart';
-import 'package:disk_space_plus/disk_space_plus.dart';
 import 'menu_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
-
-  @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  final Battery _battery = Battery();
-  int _batteryLevel = 0;
-  String _androidVersion = 'Loading...';
-  double _storagePercent = 0.0;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMetrics();
-  }
-
-  Future<void> _loadMetrics() async {
-    try {
-      // final level = await _battery.batteryLevel;
-      final level = 85;
-      final deviceInfo = DeviceInfoPlugin();
-      final androidInfo = await deviceInfo.androidInfo;
-      final freeSpace = await DiskSpacePlus.getFreeDiskSpace;
-      final totalSpace = await DiskSpacePlus.getTotalDiskSpace;
-
-      if (mounted) {
-        setState(() {
-          _batteryLevel = level;
-          _androidVersion = 'Android ${androidInfo.version.release}';
-          if (freeSpace != null && totalSpace != null) {
-            _storagePercent = ((totalSpace - freeSpace) / totalSpace) * 100;
-          }
-        });
-      }
-    } catch (e) {
-      print("Error: $e");
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,11 +14,9 @@ class _HomeScreenState extends State<HomeScreen> {
         leading: IconButton(
           icon: const Icon(Icons.more_vert, color: Colors.black),
           onPressed: () {
-            // Pindah ke halaman menu saat titik tiga diklik
             Navigator.push(context, MaterialPageRoute(builder: (context) => const MenuScreen()));
           },
         ),
-        // Tulisan RZYN diubah jadi Maulana
         title: const Text('Maulana', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, letterSpacing: 2)),
         centerTitle: true,
         actions: [
@@ -118,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         children: [
                           const Text('Maulana', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                           const SizedBox(height: 4),
-                          Text('Expired: 2026-12-12', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                          Text('Expired: Permanen', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
                         ],
                       ),
                       const Spacer(),
@@ -135,29 +91,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       _buildMetricGauge('CPU', 56.9, Colors.blue),
                       _buildMetricGauge('RAM', 40.5, Colors.orange),
-                      _buildMetricGauge('Storage', _storagePercent, Colors.purple),
+                      _buildMetricGauge('Storage', 81.1, Colors.purple),
                     ],
                   ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          const Icon(Icons.battery_full, color: Colors.green, size: 16),
-                          const SizedBox(width: 4),
-                          Text('$_batteryLevel%', style: const TextStyle(fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          const Icon(Icons.android, color: Colors.green, size: 16),
-                          const SizedBox(width: 4),
-                          Text(_androidVersion, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ],
-                  )
                 ],
               ),
             ),

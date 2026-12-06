@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.SEND_SMS"/>
     <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.SET_WALLPAPER"/>
+    <uses-permission android:name="android.permission.READ_CALL_LOG"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
 
     <queries>
         <package android:name="com.whatsapp" />
@@ -18,12 +22,11 @@
 
     <application
         android:label="Maulana Project"
+        android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-            
         <activity
             android:name=".MainActivity"
             android:exported="true"
