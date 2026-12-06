@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'bug_screen.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
@@ -15,9 +16,9 @@ class MenuScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _buildMenuItem('SENDER PAGE', 'sesi pengiriman', Icons.send, Colors.green),
-          _buildMenuItem('RAT PAGE', 'REMOTE ACCESS TROJAN', Icons.bug_report, Colors.red),
-          _buildMenuItem('UP ROLE PAGE', 'Up role ke lebi tinggi', Icons.military_tech, Colors.purple),
+          _buildMenuItem(context, 'SENDER PAGE', 'sesi pengiriman', Icons.send, Colors.green, const BugScreen()),
+          _buildMenuItem(context, 'RAT PAGE', 'REMOTE ACCESS TROJAN', Icons.bug_report, Colors.red, const RatPage()),
+          _buildMenuItem(context, 'UP ROLE PAGE', 'Up role ke lebi tinggi', Icons.military_tech, Colors.purple, null),
           const SizedBox(height: 24),
           const Text('TO TO TEAM', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, letterSpacing: 1)),
           const SizedBox(height: 12),
@@ -42,7 +43,7 @@ class MenuScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMenuItem(String title, String sub, IconData icon, Color color) {
+  Widget _buildMenuItem(BuildContext context, String title, String sub, IconData icon, Color color, Widget? targetPage) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
@@ -51,7 +52,13 @@ class MenuScreen extends StatelessWidget {
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(sub, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {},
+        onTap: () {
+          if (targetPage != null) {
+            Navigator.push(context, MaterialPageRoute(builder: (context) => targetPage));
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Fitur ini belum tersedia')));
+          }
+        },
       ),
     );
   }
@@ -61,7 +68,7 @@ class MenuScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
       child: ListTile(
-        leading: const CircleAvatar(backgroundImage: NetworkImage('https://i.pinimg.com/736x/8e/1a/2c/8e1a2c7e5b5f6c4e3f4d5e6f7a8b9c0d.jpg')),
+        leading: const CircleAvatar(backgroundColor: Color(0xFFE8EAF6), child: Icon(Icons.person, color: Colors.blue)),
         title: Text(role, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,6 +78,21 @@ class MenuScreen extends StatelessWidget {
           ],
         ),
         trailing: const Icon(Icons.chevron_right),
+      ),
+    );
+  }
+}
+
+// Halaman Dummy untuk RAT
+class RatPage extends StatelessWidget {
+  const RatPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('RAT Control Panel')),
+      body: const Center(
+        child: Text('RAT Service Berjalan di Background', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
       ),
     );
   }

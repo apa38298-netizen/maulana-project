@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:battery_plus/battery_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:disk_space_plus/disk_space_plus.dart';
+import 'menu_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,28 +24,27 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadMetrics() async {
-  try {
-    // final level = await _battery.batteryLevel;
-    final level = 85;
-    final deviceInfo = DeviceInfoPlugin();
-    final androidInfo = await deviceInfo.androidInfo;
-    final freeSpace = await DiskSpacePlus.getFreeDiskSpace;
-    final totalSpace = await DiskSpacePlus.getTotalDiskSpace;
+    try {
+      // final level = await _battery.batteryLevel;
+      final level = 85;
+      final deviceInfo = DeviceInfoPlugin();
+      final androidInfo = await deviceInfo.androidInfo;
+      final freeSpace = await DiskSpacePlus.getFreeDiskSpace;
+      final totalSpace = await DiskSpacePlus.getTotalDiskSpace;
 
-    if (mounted) {
-      setState(() {
-        _batteryLevel = level;
-        _androidVersion = 'Android ${androidInfo.version.release}';
-        if (freeSpace != null && totalSpace != null) {
-          _storagePercent = ((totalSpace - freeSpace) / totalSpace) * 100;
-        }
-      });
+      if (mounted) {
+        setState(() {
+          _batteryLevel = level;
+          _androidVersion = 'Android ${androidInfo.version.release}';
+          if (freeSpace != null && totalSpace != null) {
+            _storagePercent = ((totalSpace - freeSpace) / totalSpace) * 100;
+          }
+        });
+      }
+    } catch (e) {
+      print("Error: $e");
     }
-  } catch (e) {
-    // Abaikan error hardware agar aplikasi tidak crash
-    print("Error loading metrics: $e");
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -53,8 +53,15 @@ class _HomeScreenState extends State<HomeScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.more_vert, color: Colors.black), onPressed: () {}),
-        title: const Text('RZYN', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, letterSpacing: 2)),
+        leading: IconButton(
+          icon: const Icon(Icons.more_vert, color: Colors.black),
+          onPressed: () {
+            // Pindah ke halaman menu saat titik tiga diklik
+            Navigator.push(context, MaterialPageRoute(builder: (context) => const MenuScreen()));
+          },
+        ),
+        // Tulisan RZYN diubah jadi Maulana
+        title: const Text('Maulana', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, letterSpacing: 2)),
         centerTitle: true,
         actions: [
           IconButton(icon: const Icon(Icons.music_note, color: Colors.black), onPressed: () {}),
@@ -180,16 +187,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 16),
                   const Text('\$116440.35', style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 16),
-                  Container(
-                    height: 100,
-                    decoration: const BoxDecoration(
-                      image: DecorationImage(
-                        image: NetworkImage('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Bitcoin_chart.svg/1200px-Bitcoin_chart.svg.png'),
-                        fit: BoxFit.cover,
-                      )
-                    ),
-                  )
                 ],
               ),
             ),
